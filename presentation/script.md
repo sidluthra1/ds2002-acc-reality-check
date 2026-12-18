@@ -69,7 +69,7 @@ records, using 215 games of ESPN box scores and Bart Torvik's ratings."
 
 ### 6. The API, live (Sid for the live calls, then Nishith for chart 4, 60 s)
 
-- Open `https://USERNAME.pythonanywhere.com/docs` and show all five routes.
+- Open `https://sidluthra1.pythonanywhere.com/docs` and show all five routes.
 - Call `/teams/Virginia` live: record, margin, label, last five games.
 - Call `/matchup?a=Virginia&b=Duke`: Duke is the slight favorite, with a margin gap of 0.0 and Barthag 0.952 vs 0.949.
 - Show one error: `/leaders?stat=dunks` returns 400. Every query uses `?` placeholders.
