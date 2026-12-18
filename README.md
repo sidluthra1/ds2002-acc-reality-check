@@ -23,14 +23,12 @@ We combine Bart Torvik's team ratings with ESPN game results and box scores, kee
 
 | Source | URL | Pulled |
 |---|---|---|
-| Torvik team ratings, live CSV | https://barttorvik.com/2027_team_results.csv | December 18, 2026 (one snapshot, stored as `2026-12-18`) |
+| Torvik team ratings, live CSV | https://barttorvik.com/2027_team_results.csv | December 15, 2026, 11:22 pm ET (saved by Ishan) and December 18, 2026; two snapshots our team saved ourselves |
 | Torvik time-machine archive (Torvik's own daily copies of the same file) | https://barttorvik.com/timemachine/bundles/2027_team_results_daily.zip | December 18, 2026; holds 47 daily snapshots, November 1 to December 17, 2026 |
 | ESPN scoreboard JSON (`groups=2` = ACC) | https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?groups=2&dates=YYYYMMDD&limit=200 | December 18, 2026, for every date from November 1 to December 17, 2026 (47 dates) |
 | ESPN game summary JSON | https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=GAME_ID | December 18, 2026, for all 215 finished games |
 
-Neither source needs a key. **About the snapshots:** our team did not save a Torvik snapshot every day from November 18
-as the brief planned. Question 6 instead uses Torvik's published time-machine archive, which holds the ratings file as
-Torvik published it on each date. The notebook says this wherever it matters.
+Neither source needs a key. **About the snapshots:** our team saved two Torvik snapshots ourselves (December 15 and December 18) but did not keep up the twice-a-week habit from November 18 that the brief planned. For every other date, Question 6 uses Torvik's published time-machine archive, which holds the ratings file as Torvik published it on each date. Our own December 15 file replaces the archive's copy for that date, and it matches the archive on 355 of 365 records. The notebook says this wherever it matters.
 
 ## How to run the notebook
 

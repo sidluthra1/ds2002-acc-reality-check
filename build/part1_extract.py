@@ -20,7 +20,7 @@
 # Neither source needs a key. ESPN's interface is undocumented, so the parsing code below checks for every field it uses and stops with an error if one is missing.
 
 # %%
-import os, io, json, time, zipfile, re, sqlite3
+import os, io, json, time, zipfile, re, sqlite3, glob
 from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
@@ -80,12 +80,24 @@ def fetch_cached(url, path, params=None, sleep=0.25):
 # %% [markdown]
 # #### 1a. Torvik ratings
 #
-# Two pulls. The live CSV is today's snapshot. The time-machine bundle is Torvik's own archive of the same file as it looked on every day of the season. We did not save daily snapshots from November 18 as the brief asked, so for Question 6 we use Torvik's archive instead of reconstructing anything ourselves: each archived row is the rating Torvik published on that date. Both files are saved with the pull date in the name.
+# Three kinds of file, each saved with its date in the name:
+#
+# * **Snapshots our team saved.** Ishan downloaded the live CSV on the night of December 15 (saved to our shared Drive at 11:22 pm ET), and we pulled it again on December 18, the day of our final run. These are `raw/torvik/torvik_YYYY-MM-DD.csv`.
+# * **Torvik's time-machine bundle**, his own archive of the same file as it looked on every day of the season. We did not keep up a twice-a-week habit from November 18 as the brief asked, so for the other dates Question 6 uses this archive instead of reconstructing anything ourselves: each archived row is the rating Torvik published on that date.
+#
+# Where we have our own snapshot for a date, it replaces the archive's row for that date.
 
 # %%
 live_path = os.path.join(RAW, 'torvik', f'torvik_{TODAY.isoformat()}.csv')
 live_bytes = fetch_cached(TORVIK_CSV_URL, live_path)
 torvik_live = pd.read_csv(io.BytesIO(live_bytes))
+
+team_saved = {}
+for path in sorted(glob.glob(os.path.join(RAW, 'torvik', 'torvik_????-??-??.csv'))):
+    d = os.path.basename(path)[len('torvik_'):-len('.csv')]
+    if d != TODAY.isoformat():
+        team_saved[d] = pd.read_csv(path)
+print('team-saved snapshots:', {d: df.shape for d, df in team_saved.items()})
 print('live CSV:', live_path, torvik_live.shape)
 print('columns:', list(torvik_live.columns))
 print('the duplicated header: pandas renamed the second "rank" to', [c for c in torvik_live.columns if c.startswith('rank')])

@@ -19,10 +19,10 @@ def log_decision(step, decision, rows_affected, detail=''):
 RATING_COLS = ['snapshot_date', 'torvik_team', 'conf', 'record', 'adjoe', 'adjde', 'barthag',
                'barthag_rank', 'adjt', 'sos', 'ncsos', 'wab', 'con_rec']
 
-def tidy_live(df, as_of):
+def tidy_live(df, as_of, source='live_csv'):
     out = df.rename(columns={'team': 'torvik_team', 'rank.1': 'barthag_rank', 'Con Rec.': 'con_rec', 'WAB': 'wab'})
     out['snapshot_date'] = as_of
-    return out[RATING_COLS].assign(source='live_csv')
+    return out[RATING_COLS].assign(source=source)
 
 def tidy_archive(df):
     out = df.rename(columns={'team': 'torvik_team', 'barthag_rk': 'barthag_rank'})
@@ -37,15 +37,30 @@ print(f'live CSV ({TODAY}) vs archive ({arch_last}): {len(changed)} of {len(cmp)
       f'because their {arch_last} game ended after the archive was written')
 print(changed[['torvik_team', 'record_arch', 'record_live']].to_string(index=False))
 
-ratings = pd.concat([arch_tidy, live_tidy]).reset_index(drop=True)
+saved_tidy = []
+for d, df in team_saved.items():
+    t = tidy_live(df, d, source='team_saved_csv')
+    same_day = t.merge(arch_tidy[arch_tidy['snapshot_date'] == d], on='torvik_team', suffixes=('_ours', '_arch'))
+    fewer = same_day[same_day['record_ours'] != same_day['record_arch']]
+    print(f'\nour {d} snapshot vs the archive for {d}: {len(same_day) - len(fewer)} of {len(same_day)} records identical; '
+          f'the other {len(fewer)} teams were still playing when we saved it')
+    print(fewer[['torvik_team', 'record_ours', 'record_arch']].to_string(index=False))
+    saved_tidy.append(t)
+
+stacked = pd.concat([arch_tidy, *saved_tidy, live_tidy]).reset_index(drop=True)
+ratings = stacked.drop_duplicates(['snapshot_date', 'torvik_team'], keep='last').reset_index(drop=True)
 assert not ratings.duplicated(['snapshot_date', 'torvik_team']).any()
 wl = ratings['record'].str.extract(r'^(\d+)-(\d+)$').astype(int)
 ratings['wins'], ratings['losses'] = wl[0], wl[1]
 ratings['adj_em'] = ratings['adjoe'] - ratings['adjde']
-ratings['pulled_on'] = TODAY.isoformat()
-log_decision('ratings', f'used Torvik\'s archived daily snapshots ({arch_tidy["snapshot_date"].min()} to {arch_last}) '
-             f'plus our live pull on {TODAY}', len(ratings),
-             f'{ratings["snapshot_date"].nunique()} snapshots x 365 teams; archive rows are Torvik\'s published values, not ours')
+ratings['pulled_on'] = np.where(ratings['source'] == 'torvik_time_machine', TODAY.isoformat(), ratings['snapshot_date'])
+own = ratings[ratings['source'] != 'torvik_time_machine']
+log_decision('ratings', f'stored our own snapshots ({", ".join(sorted(own["snapshot_date"].unique()))}) and Torvik\'s archived '
+             f'daily snapshots for every other date from {arch_tidy["snapshot_date"].min()}', len(ratings),
+             f'{ratings["snapshot_date"].nunique()} snapshots x 365 teams; {len(own)} rows are our own pulls')
+log_decision('ratings', 'where our team saved a snapshot for a date, it replaces the archive\'s rows for that date',
+             len(stacked) - len(ratings), ', '.join(sorted(team_saved)))
+print(ratings.groupby('source')['snapshot_date'].agg(['nunique', 'min', 'max']))
 virginia = arch_tidy[arch_tidy['torvik_team'] == 'Virginia'].set_index('snapshot_date')['record']
 log_decision('ratings', 'a snapshot dated D can already include games played on D, so Q6 uses only snapshots dated strictly before the game',
              ratings['snapshot_date'].nunique(),

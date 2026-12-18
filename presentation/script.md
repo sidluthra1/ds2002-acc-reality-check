@@ -64,8 +64,7 @@ records, using 215 games of ESPN box scores and Bart Torvik's ratings."
 - "Using only the Torvik snapshot from before each game, **the higher-rated team won 177 of 213 games, 83.1%.**
   From November 18 on, 101 of 130, 77.7%. When the two ratings were close, within 0.10 Barthag, it was a
   coin flip, 30 of 58. When the gap was larger, the favorite won 147 of 155, 94.8%."
-- Be upfront: "We didn't save daily snapshots ourselves, so we used Torvik's own published archive of past
-  ratings files."
+- Be upfront: "We saved two snapshots ourselves, Ishan's on December 15 and ours on December 18, but not twice a week. For the other dates we used Torvik's own published archive of past ratings files, and Ishan's file matches that archive on 355 of 365 teams."
 
 ### 6. The API, live (Sid for the live calls, then Nishith for chart 4, 60 s)
 

@@ -1,16 +1,17 @@
 n,step,decision,rows_affected,detail
-1,ratings,used Torvik's archived daily snapshots (2026-11-01 to 2026-12-17) plus our live pull on 2026-12-18,17520,"48 snapshots x 365 teams; archive rows are Torvik's published values, not ours"
-2,ratings,"a snapshot dated D can already include games played on D, so Q6 uses only snapshots dated strictly before the game",48,"Virginia is 0-0 on Nov 2 and 1-0 on Nov 3, the day of its first game"
-3,games,dropped duplicate game ids (a game listed on two scoreboard dates),0,
-4,games,kept only games whose status is completed,0,"postponed, canceled, or in progress"
-5,games,game_date taken from the Eastern start time instead of the UTC date,140,140 of 215 games (65%) would be on the wrong day with the UTC date
-6,crosswalk,automatic match on normalized names,159,
-7,crosswalk,manual fixes for spelling differences,11,"Miami -> Miami FL, NC State -> N.C. State, UConn -> Connecticut, Ole Miss -> Mississippi, UAlbany -> Albany, American University -> American, Long Island University -> LIU, Loyola Maryland -> Loyola MD, SE Louisiana -> Southeastern Louisiana, Grambling -> Grambling St., Texas A&M-Corpus Christi -> Texas A&M Corpus Chris"
-8,crosswalk,left unmatched because the school is not in Division I,1,Adams State
-9,games,kept games against non-Division I opponents but flagged them (both_division_one = 0); their opponent Barthag is NULL,1,
-10,team_games,"reshaped each game into two rows, one per team",430,= 2 x 215 games
-11,team_games,"site = 'neutral' when ESPN's neutralSite flag is true, ignoring its home/away label",110,
-12,team_games,"possessions = FGA - OREB + TO + 0.475*FTA per team, averaged over both teams for the game",430,
-13,player_games,skipped players marked didNotPlay,1985,
-14,player_games,skipped players with an empty stats list,0,
-15,player_games,kept ESPN's player lines as published where an opponent's players do not add up to its score,1,"Western Carolina vs Wake Forest: player lines sum to 61, ESPN team total says 63; no ACC team affected"
+1,ratings,"stored our own snapshots (2026-12-15, 2026-12-18) and Torvik's archived daily snapshots for every other date from 2026-11-01",17520,48 snapshots x 365 teams; 730 rows are our own pulls
+2,ratings,"where our team saved a snapshot for a date, it replaces the archive's rows for that date",365,2026-12-15
+3,ratings,"a snapshot dated D can already include games played on D, so Q6 uses only snapshots dated strictly before the game",48,"Virginia is 0-0 on Nov 2 and 1-0 on Nov 3, the day of its first game"
+4,games,dropped duplicate game ids (a game listed on two scoreboard dates),0,
+5,games,kept only games whose status is completed,0,"postponed, canceled, or in progress"
+6,games,game_date taken from the Eastern start time instead of the UTC date,140,140 of 215 games (65%) would be on the wrong day with the UTC date
+7,crosswalk,automatic match on normalized names,159,
+8,crosswalk,manual fixes for spelling differences,11,"Miami -> Miami FL, NC State -> N.C. State, UConn -> Connecticut, Ole Miss -> Mississippi, UAlbany -> Albany, American University -> American, Long Island University -> LIU, Loyola Maryland -> Loyola MD, SE Louisiana -> Southeastern Louisiana, Grambling -> Grambling St., Texas A&M-Corpus Christi -> Texas A&M Corpus Chris"
+9,crosswalk,left unmatched because the school is not in Division I,1,Adams State
+10,games,kept games against non-Division I opponents but flagged them (both_division_one = 0); their opponent Barthag is NULL,1,
+11,team_games,"reshaped each game into two rows, one per team",430,= 2 x 215 games
+12,team_games,"site = 'neutral' when ESPN's neutralSite flag is true, ignoring its home/away label",110,
+13,team_games,"possessions = FGA - OREB + TO + 0.475*FTA per team, averaged over both teams for the game",430,
+14,player_games,skipped players marked didNotPlay,1985,
+15,player_games,skipped players with an empty stats list,0,
+16,player_games,kept ESPN's player lines as published where an opponent's players do not add up to its score,1,"Western Carolina vs Wake Forest: player lines sum to 61, ESPN team total says 63; no ACC team affected"

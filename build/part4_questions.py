@@ -369,6 +369,9 @@ UNION ALL
 SELECT 'games from Nov 18 on', COUNT(*), SUM(favorite = winner), ROUND(AVG(favorite = winner), 3), MIN(game_date), MAX(game_date)
 FROM pred WHERE game_date >= '2026-11-18'
 UNION ALL
+SELECT 'judged with a snapshot our team saved', COUNT(*), SUM(favorite = winner), ROUND(AVG(favorite = winner), 3), MIN(game_date), MAX(game_date)
+FROM pred WHERE snap IN (SELECT snapshot_date FROM ratings WHERE source = 'team_saved_csv')
+UNION ALL
 SELECT 'Barthag gap under 0.10 (close matchups)', COUNT(*), SUM(favorite = winner), ROUND(AVG(favorite = winner), 3), MIN(game_date), MAX(game_date)
 FROM pred WHERE barthag_gap < 0.10
 UNION ALL
