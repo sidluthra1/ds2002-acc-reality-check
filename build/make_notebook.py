@@ -1,8 +1,3 @@
-"""Assemble build/part*.py (# %% cell markers) into the final notebook.
-
-Usage: python build/make_notebook.py   (writes ACC_Reality_Check.ipynb in the project root)
-Answer placeholders such as '# Q1_ANSWER' are replaced with build/answers/Q1.md when that file exists.
-"""
 import glob
 import os
 import re

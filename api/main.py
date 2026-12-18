@@ -1,21 +1,3 @@
-"""ACC Reality Check API (DS2002 capstone).
-
-Reads only acc.db, which sits next to this file. It never calls Torvik or ESPN.
-
-Routes
-  GET /                         what the API is and which routes it has
-  GET /teams                    all 18 ACC teams: record, efficiency margin, avg opponent Barthag, label
-  GET /teams/{team}             one ACC team's summary and its last five games (404 if unknown)
-  GET /games?date=YYYY-MM-DD    every game in the database on that Eastern date (400 if the date is malformed)
-  GET /matchup?a=...&b=...      both teams' current ratings, the favorite, and the efficiency-margin gap
-  GET /leaders?stat=...         ACC players ranked by points, rebounds, assists, steals, or blocks per game
-                                (400 for any other stat)
-
-Every value that comes from a request reaches SQL through a ? placeholder. The only text ever placed
-into SQL directly is a column name chosen from the fixed LEADER_STATS dictionary below.
-
-Run locally:  uvicorn main:app --reload   then open http://127.0.0.1:8000/docs
-"""
 import os
 import sqlite3
 from datetime import datetime
@@ -33,10 +15,8 @@ app = FastAPI(
 
 
 def query(sql, params=()):
-    """Run one read-only query and return a list of dicts."""
     if not os.path.exists(DB_PATH) or os.path.getsize(DB_PATH) == 0:
         raise HTTPException(status_code=503, detail='acc.db is missing or empty on the server; upload it next to main.py')
-    # mode=ro: never create an empty acc.db by accident, and never write to it
     conn = sqlite3.connect(f'file:{DB_PATH}?mode=ro', uri=True)
     try:
         conn.row_factory = sqlite3.Row
@@ -47,7 +27,6 @@ def query(sql, params=()):
 
 NEWEST = "(SELECT MAX(snapshot_date) FROM ratings)"
 
-# One row per ACC team. Shared by /teams and /teams/{team}.
 TEAM_SUMMARY_SQL = f'''
 WITH rec AS (
     SELECT tg.team_id, COUNT(*) AS games, SUM(tg.win) AS wins, COUNT(*) - SUM(tg.win) AS losses,
@@ -79,8 +58,7 @@ SELECT * FROM base
 
 
 def label(t):
-    """Our short label for a team, from its ranks among the 18 ACC teams (1 = best)."""
-    soft = t['schedule_rank'] > 9           # bottom half of the ACC in average opponent Barthag
+    soft = t['schedule_rank'] > 9
     gap = t['efficiency_rank'] - t['win_pct_rank']
     if t['losses'] == 0:
         return 'unbeaten, soft schedule' if soft else 'unbeaten, tested'
@@ -102,7 +80,6 @@ def team_summaries():
 
 
 def resolve_team_id(name):
-    """Accept an ESPN id, ESPN short or full name, ESPN abbreviation, or Torvik name (any case)."""
     name = name.strip()
     rows = query('SELECT team_id FROM teams WHERE CAST(team_id AS TEXT) = ? '
                  'UNION SELECT team_id FROM team_crosswalk WHERE lower(source_name) = lower(?)', (name, name))
@@ -110,7 +87,6 @@ def resolve_team_id(name):
 
 
 def resolve_torvik(name):
-    """For /matchup: any Division I team in the newest snapshot, by crosswalk spelling or Torvik name."""
     tid = resolve_team_id(name)
     if tid is not None:
         rows = query('SELECT torvik_team FROM teams WHERE team_id = ?', (tid,))
@@ -138,7 +114,6 @@ def root():
 
 @app.get('/teams')
 def list_teams():
-    """All 18 ACC teams, best efficiency margin first."""
     rows = team_summaries()
     keep = ['team', 'record', 'games', 'win_pct', 'efficiency_margin', 'barthag', 'national_rank',
             'avg_opp_barthag', 'unrated_opponents', 'torvik_sos', 'close_wins', 'close_losses', 'avg_margin',
@@ -149,7 +124,6 @@ def list_teams():
 
 @app.get('/teams/{team}')
 def one_team(team: str):
-    """One ACC team by name (e.g. Virginia, UVA, NC State, N.C. State, Miami FL) or ESPN id."""
     tid = resolve_team_id(team)
     match = [r for r in team_summaries() if r['team_id'] == tid] if tid is not None else []
     if not match:
@@ -170,7 +144,6 @@ def one_team(team: str):
 
 @app.get('/games')
 def games_on(date: str = Query(..., description='Eastern date, YYYY-MM-DD', examples=['2026-12-02'])):
-    """Every game in the database on that Eastern date."""
     try:
         datetime.strptime(date, '%Y-%m-%d')
     except ValueError:
@@ -190,7 +163,6 @@ def games_on(date: str = Query(..., description='Eastern date, YYYY-MM-DD', exam
 
 @app.get('/matchup')
 def matchup(a: str = Query(..., examples=['Virginia']), b: str = Query(..., examples=['Duke'])):
-    """Current ratings for two Division I teams, the favorite (higher Barthag), and the efficiency-margin gap."""
     ta, tb = resolve_torvik(a), resolve_torvik(b)
     missing = [n for n, t in [(a, ta), (b, tb)] if t is None]
     if missing:
@@ -205,7 +177,7 @@ def matchup(a: str = Query(..., examples=['Virginia']), b: str = Query(..., exam
     ra, rb = rows[ta], rows[tb]
     fav, dog = (ra, rb) if ra['barthag'] >= rb['barthag'] else (rb, ra)
     pa, pb = fav['barthag'], dog['barthag']
-    neutral_p = (pa - pa * pb) / (pa + pb - 2 * pa * pb)   # log5 on Barthag: chance the favorite wins on a neutral court
+    neutral_p = (pa - pa * pb) / (pa + pb - 2 * pa * pb)
     return {
         'a': ra, 'b': rb,
         'favorite': fav['torvik_team'],
@@ -222,7 +194,6 @@ LEADER_STATS = {'points': 'pts', 'rebounds': 'reb', 'assists': 'ast', 'steals': 
 def leaders(stat: str = Query(..., description='points, rebounds, assists, steals, or blocks', examples=['points']),
             limit: int = Query(10, ge=1, le=100),
             min_games: int = Query(5, ge=1, description='minimum games played to qualify')):
-    """ACC players ranked by a per-game stat."""
     col = LEADER_STATS.get(stat.lower())
     if col is None:
         raise HTTPException(status_code=400, detail=f"stat must be one of {', '.join(LEADER_STATS)}; got '{stat}'")

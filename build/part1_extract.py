@@ -50,10 +50,8 @@ for sub in ['torvik', 'scoreboard', 'summary']:
 
 EASTERN = ZoneInfo('America/New_York')
 SEASON_START = date(2026, 11, 1)
-# Pull through yesterday (Eastern), never today: a game still in progress would be saved and never refreshed.
-# PIPELINE_END pins the run to the date of our final pull, so Restart & Run All reproduces the submitted numbers.
 PIPELINE_END = date(2026, 12, 17)
-TODAY = PIPELINE_END + timedelta(days=1)   # the day of the final Torvik pull
+TODAY = PIPELINE_END + timedelta(days=1)
 HEADERS = {'User-Agent': 'Mozilla/5.0 (DS2002 class project)'}
 
 print('pipeline covers', SEASON_START, 'through', PIPELINE_END)
@@ -67,7 +65,6 @@ print('pipeline covers', SEASON_START, 'through', PIPELINE_END)
 DOWNLOADS = {'from_disk': 0, 'from_network': 0}
 
 def fetch_cached(url, path, params=None, sleep=0.25):
-    """Return the raw bytes for url, reading path if it already exists."""
     if os.path.exists(path) and os.path.getsize(path) > 0:
         DOWNLOADS['from_disk'] += 1
         with open(path, 'rb') as f:
@@ -140,7 +137,6 @@ print('downloads so far:', DOWNLOADS)
 
 # %%
 def need(obj, *keys):
-    """Walk obj through keys and fail loudly if any level is missing."""
     cur = obj
     for k in keys:
         try:

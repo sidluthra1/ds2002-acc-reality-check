@@ -54,7 +54,6 @@ q1
 mismatch = q1[q1['our_record'] != q1['torvik_record']]
 print('teams whose game count differs from Torvik:', len(mismatch))
 print(mismatch[['team', 'our_record', 'torvik_record', 'non_d1_games']].to_string(index=False))
-# Which game explains it
 q('''
 SELECT g.game_date, h.espn_name AS home, g.home_pts, a.espn_name AS away, g.away_pts,
        h.torvik_team AS home_torvik, a.torvik_team AS away_torvik
@@ -74,7 +73,6 @@ fig, ax = plt.subplots(figsize=(10, 7))
 ax.scatter(q1['adj_em'], q1['win_pct'] * 100, s=60, color='#1f4e79', zorder=3)
 xs = np.linspace(q1['adj_em'].min() - 1, q1['adj_em'].max() + 1, 50)
 ax.plot(xs, np.polyval(fit, xs) * 100, color='grey', linestyle='--', linewidth=1, label='fitted trend')
-# Several teams share a winning percentage, so labels in the same row are stacked with a leader line
 for _, grp in q1.sort_values('adj_em').groupby('win_pct'):
     for k, (_, r) in enumerate(grp.iterrows()):
         dy = 6 if len(grp) == 1 else (-14 - 13 * (k // 2) if k % 2 else 8 + 13 * (k // 2))
@@ -278,7 +276,6 @@ ORDER BY raw_minus_adj_em DESC
 '''
 q4 = q(Q4_SQL)
 assert len(q4) == 18
-# Sanity check: the self-join gives the same possessions the pipeline stored
 stored = q('SELECT AVG(poss) AS p FROM team_games')['p'][0]
 joined = q('SELECT AVG((me.poss_own + opp.poss_own) / 2.0) AS p FROM team_games me JOIN team_games opp '
            'ON opp.game_id = me.game_id AND opp.team_id = me.opponent_id')['p'][0]
@@ -297,7 +294,7 @@ q4
 
 # %%
 def leader_sql(stat):
-    assert stat in {'pts', 'reb', 'ast', 'stl', 'blk'}   # a column name cannot be a ? placeholder
+    assert stat in {'pts', 'reb', 'ast', 'stl', 'blk'}
     return f'''
 WITH tot AS (
     SELECT pg.team_id, pg.athlete_id, MAX(pg.player_name) AS player,
@@ -381,7 +378,6 @@ UNION ALL
 SELECT 'baseline: home team won (non-neutral games)', COUNT(*), SUM(home_won), ROUND(AVG(home_won), 3), MIN(game_date), MAX(game_date)
 FROM pred WHERE neutral_site = 0
 ''')
-# Look-ahead check: no game used a snapshot dated on or after the game
 assert (q6_games['snap'] < q6_games['game_date']).all()
 not_tested = q('SELECT COUNT(*) AS n FROM games')['n'][0] - len(q6_games)
 print(f'{len(q6_games)} games tested, {not_tested} not tested (no earlier snapshot or an unrated team)')

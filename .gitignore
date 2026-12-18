@@ -2,6 +2,4 @@
 __pycache__/
 .ipynb_checkpoints/
 .DS_Store
-# 88 MB of ESPN box-score JSON; the notebook re-downloads it on the first run
 raw/summary/
-# keep raw/torvik/ (today's live snapshot cannot be downloaded again) and raw/scoreboard/

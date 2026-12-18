@@ -28,8 +28,6 @@ def tidy_archive(df):
     out = df.rename(columns={'team': 'torvik_team', 'barthag_rk': 'barthag_rank'})
     return out[RATING_COLS].assign(source='torvik_time_machine')
 
-# The archive's file for a date D is Torvik's ratings at the end of D, and it can miss games that finished late that night.
-# The live CSV pulled this morning is therefore one more snapshot, dated the day we pulled it.
 arch_last = torvik_arch['snapshot_date'].max()
 live_tidy = tidy_live(torvik_live, TODAY.isoformat())
 arch_tidy = tidy_archive(torvik_arch)
@@ -129,8 +127,8 @@ def espn_teams(scoreboards):
 
 def norm(name):
     s = name.lower().replace('&', ' and ')
-    s = re.sub(r'\bst\b\.?', 'state', s)          # "St." and "St" become "state"
-    s = re.sub(r'[^a-z0-9 ]', ' ', s)              # drop punctuation such as . ' ( ) -
+    s = re.sub(r'\bst\b\.?', 'state', s)
+    s = re.sub(r'[^a-z0-9 ]', ' ', s)
     return re.sub(r'\s+', ' ', s).strip()
 
 teams = espn_teams(scoreboards)
@@ -148,19 +146,18 @@ unmatched_first
 # Reading that list one name at a time, some are real spelling differences and the rest are schools that are not in Division I, which Torvik does not rate. The dictionary below fixes the spelling differences, with the reason for each. Any name that is not fixed is checked against the Torvik list a second time, by searching for its words, so a missed Division I school would show up before we decide it is unrated.
 
 # %%
-# ESPN location -> Torvik team, each one checked by hand against the Torvik file
 MANUAL_FIXES = {
-    'Miami': 'Miami FL',                       # ACC. Torvik adds the state to tell it from Miami OH
-    'NC State': 'N.C. State',                  # ACC. "NC" vs "N.C." normalizes to "nc" vs "n c"
-    'UConn': 'Connecticut',                    # ESPN uses the nickname, Torvik the state name
-    'Ole Miss': 'Mississippi',                 # same: nickname vs official name
-    'UAlbany': 'Albany',                       # ESPN's branding adds a "U"
-    'American University': 'American',         # Torvik drops "University"
-    'Long Island University': 'LIU',           # Torvik uses the initials
-    'Loyola Maryland': 'Loyola MD',            # Torvik abbreviates the state
-    'SE Louisiana': 'Southeastern Louisiana',  # ESPN abbreviates "Southeastern"
-    'Grambling': 'Grambling St.',              # Torvik keeps "St."
-    'Texas A&M-Corpus Christi': 'Texas A&M Corpus Chris',  # Torvik truncates the name
+    'Miami': 'Miami FL',
+    'NC State': 'N.C. State',
+    'UConn': 'Connecticut',
+    'Ole Miss': 'Mississippi',
+    'UAlbany': 'Albany',
+    'American University': 'American',
+    'Long Island University': 'LIU',
+    'Loyola Maryland': 'Loyola MD',
+    'SE Louisiana': 'Southeastern Louisiana',
+    'Grambling': 'Grambling St.',
+    'Texas A&M-Corpus Christi': 'Texas A&M Corpus Chris',
 }
 
 def candidates(espn_name):
@@ -189,7 +186,6 @@ unmatched_after = teams[teams['torvik_team'].isna()][['team_id', 'espn_name', 'e
 print('still unmatched after the fixes:')
 print(unmatched_after.to_string(index=False))
 
-# ACC membership comes from ESPN's conference id (2 = ACC) and must agree with Torvik's conf column
 teams['is_acc'] = (teams['espn_conference_id'] == 2).astype(int)
 acc_torvik = set(torvik_live.loc[torvik_live['conf'] == 'ACC', 'team'])
 assert teams['is_acc'].sum() == 18, f"{teams['is_acc'].sum()} ACC teams found"
@@ -343,13 +339,11 @@ log_decision('player_games', 'skipped players marked didNotPlay', skipped_dnp)
 log_decision('player_games', 'skipped players with an empty stats list', skipped_empty)
 print('player_games rows:', len(player_games))
 
-# Check: each team's player points add up to the team's score in every game
 pts_check = player_games.groupby(['game_id', 'team_id'])['pts'].sum().rename('player_pts').reset_index() \
     .merge(team_games[['game_id', 'team_id', 'pts_for']], on=['game_id', 'team_id'])
 bad = pts_check[pts_check['player_pts'] != pts_check['pts_for']]
 print(f'player points equal the team score in {len(pts_check) - len(bad)} of {len(pts_check)} team-games')
 print(bad.merge(teams[['team_id', 'espn_name', 'is_acc']], on='team_id').to_string(index=False))
-# Every ACC team-game must add up exactly. A gap on an opponent's side is ESPN's own data, which we keep as published.
 assert not bad['team_id'].isin(acc_ids).any(), 'an ACC team-game does not add up'
 log_decision('player_games', "kept ESPN's player lines as published where an opponent's players do not add up to its score",
              len(bad), 'Western Carolina vs Wake Forest: player lines sum to 61, ESPN team total says 63; no ACC team affected')

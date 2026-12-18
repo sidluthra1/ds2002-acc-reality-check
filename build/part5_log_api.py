@@ -37,7 +37,6 @@ def call(path, **params):
     r = requests.get(API_URL + path, params=params, timeout=30)
     return r.status_code, r.json()
 
-# Every route once, plus the error cases
 checks = [('/teams', {}), ('/teams/Virginia', {}), ('/teams/Hogwarts', {}),
           ('/games', {'date': '2026-12-02'}), ('/games', {'date': '12-02-2026'}),
           ('/matchup', {'a': 'Virginia', 'b': 'Duke'}), ('/matchup', {'a': 'Virginia', 'b': 'Hogwarts'}),
@@ -71,7 +70,7 @@ fig, ax = plt.subplots(figsize=(10, 7))
 for lab, grp in api_teams.groupby('label'):
     ax.scatter(grp['avg_opp_barthag'], grp['efficiency_margin'], s=90, color=palette.get(lab, 'black'),
                label=f'{lab} ({len(grp)})', zorder=3, edgecolor='white')
-nudge = {'Duke': (6, -13), 'Wake Forest': (-8, -13), 'Florida State': (6, 6)}   # labels that would overlap
+nudge = {'Duke': (6, -13), 'Wake Forest': (-8, -13), 'Florida State': (6, 6)}
 for _, r in api_teams.iterrows():
     dx, dy = nudge.get(r['team'], (6, 4))
     ax.annotate(f"{r['team']} {r['record']}", (r['avg_opp_barthag'], r['efficiency_margin']),
