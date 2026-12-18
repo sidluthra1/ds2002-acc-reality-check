@@ -1,0 +1,31 @@
+# %% [markdown]
+# ### 7. Reflection
+#
+# Each member drafted at least one answer and the team edited all five together. The name after each heading shows who led it.
+#
+# **The crosswalk** (Sid Luthra)
+#
+# The automatic pass (lowercase, `&` to "and", `St.` to "State", punctuation removed) matched 159 of the 171 ESPN teams in our games. Eleven of the 12 failures were real spelling differences that we fixed by hand. Two were ACC schools: ESPN's `Miami` is Torvik's `Miami FL`, and ESPN's `NC State` normalizes to "nc state" while Torvik's `N.C. State` becomes "n c state". The other nine were opponents: UConn/Connecticut, Ole Miss/Mississippi, UAlbany/Albany, American University/American, Long Island University/LIU, Loyola Maryland/Loyola MD, SE Louisiana/Southeastern Louisiana, Grambling/Grambling St., and Texas A&M-Corpus Christi, which Torvik truncates to "Texas A&M Corpus Chris". The twelfth, Adams State, is a Division II school with no Torvik row, so it stays unmatched on purpose. Had an ACC school gone unmatched (Miami is the likeliest, since "Miami" also partly matches Miami OH), it would have vanished from every inner join with no error message. Q1 through Q5 would have covered 17 teams. Every opponent that played Miami would have been missing from Q2's averages, and Miami's 13 games would have been dropped from the Q6 test, quietly changing the favorite's win rate. That is why the notebook asserts that the matched ACC set equals Torvik's 18 ACC rows exactly and that no Torvik row is used twice, instead of checking only that the count is 18.
+#
+# **A pipeline decision** (Ishan)
+#
+# We kept the one game against a non-Division I opponent (California 115, Adams State 86) instead of dropping it, and treated Adams State's Barthag as missing. The game counts in Cal's record, both on ESPN and in Torvik's `record` column, so dropping it would have made Q1's record comparison wrong. In Q2 we left it out of the average instead of counting it as a zero-rated team, and we report it as one unrated opponent. In Q4 we left it out of the raw efficiency so that our raw numbers cover the same games as Torvik's adjusted ones. The alternative was to give unrated teams a floor Barthag, such as the lowest D-I value (about 0.03). That would have dropped Cal's average opponent Barthag from 0.532 to about 0.490 and moved it from 10th to 13th, which is in fact closer to Torvik's own ranking of Cal (12th). In hindsight a floor value is arguably the better choice for a schedule-strength measure, because an unrated opponent is almost certainly weaker than any rated one. With only one such game the conclusions do not change, but in a season with several Division II opponents they would.
+#
+# **Trust** (Ishan and Sid Luthra)
+#
+# If the pipeline ran every morning, the first thing to break would probably be the saved scoreboard for a night when a game ran past midnight or was postponed. The cache never refreshes a saved file, so a game saved as "in progress" would stay missing. We already saw a version of this: Torvik's archive for December 17 was written before seven late games ended, so those teams' records lag our live pull by one game. The second risk is ESPN's undocumented JSON changing shape. Our parser goes through a `need()` helper that raises an error naming the missing field instead of filling in NULLs. The third is a new opponent name that the crosswalk cannot match, which would silently drop rows. To find out, we would make the daily job fail rather than continue. It would assert the 18-team match, assert that `team_games` has exactly twice the rows of `games`, assert that every ACC team's player points add up to its score, check that every scoreboard date before yesterday contains only completed games (re-pulling any that do not), and alert on any new unmatched name. These are the same checks the notebook runs now, wired to stop the job instead of printing a warning.
+#
+# **Our numbers and Torvik's** (Nishith)
+#
+# The clearest disagreement is Louisville. Our raw efficiency margin from ESPN box scores is +11.9 per 100 possessions, 15th of the 18 ACC teams, and its 8-4 record agrees. Torvik's adjusted margin is +23.1, 4th in the conference, and it ranks Louisville 25th nationally. Syracuse is the reverse: raw +27.5, adjusted +14.5. We believe Torvik in both cases, for a reason our own data supports. Louisville has played the hardest schedule in the ACC by our measure (average opponent Barthag 0.688) and by Torvik's (`sos` 0.673), while Syracuse has played the softest (0.396 and 0.378). Across all 18 teams, raw-minus-adjusted correlates at -0.83 with schedule strength, so most of the gap is the schedule and not noise. Our raw numbers answer "how did they do", and Torvik's answer "how good are they". Q6 backs the adjusted view: Torvik's pre-game favorite won 83.1% of 213 games, and 94.8% when the Barthag gap was at least 0.10. We would trust Torvik less early in the season, when the ratings still lean on preseason priors.
+#
+# **Teamwork** (ALL)
+#
+# We are a team of three, so we merged the brief's four roles into three. Sid owned the Torvik pulls, the name crosswalk, and the API and its PythonAnywhere deployment. Ishan owned the ESPN scoreboard and summary pulls, the box-score parsing, and `player_games`. Nishith owned the SQLite schema, the load, the six queries, and the charts. Nishith drew chart 4 from the live API without having written it, which is how we found that the field names had to be self-explanatory. The biggest thing we would change is the snapshot habit. We did not save Torvik snapshots from November 18 as planned, and Q6 only works because Torvik publishes an archive of past files. A scheduled job from day one would have avoided depending on that. With another week we would also put the pipeline in a `.py` module that the notebook imports, so the daily refresh and the notebook run exactly the same code. We would replace the plain Barthag average in Q2 with an opponent-adjusted measure, add a test that the API's `/teams` numbers match the notebook's Q1 and Q2 tables, and use Torvik's home-court adjustment in Q6 instead of picking the favorite by Barthag alone.
+
+# %% [markdown]
+# ### 8. Presentation video
+#
+# **Video (8 minutes or less, every member speaks):** VIDEO_URL
+#
+# The slide outline and speaking script are in `presentation/`.
