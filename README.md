@@ -16,7 +16,7 @@ We combine Bart Torvik's team ratings with ESPN game results and box scores, kee
 ## Links
 
 - **Live API:** https://sidluthra1.pythonanywhere.com (interactive docs: https://sidluthra1.pythonanywhere.com/docs)
-- **Presentation video:** TODO: paste the video link
+- **Presentation video:** TODO: https://drive.google.com/file/d/1enLZOirN4jCCZjpmeb3F3jp0lgcLe86X/view?usp=sharing
 - **Final notebook:** [`ACC_Reality_Check.ipynb`](ACC_Reality_Check.ipynb). The reflection is section 7 at the end of the notebook.
 
 ## Data sources and pull dates
