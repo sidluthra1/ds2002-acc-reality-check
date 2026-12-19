@@ -10,8 +10,8 @@ We combine Bart Torvik's team ratings with ESPN game results and box scores, kee
 | Member | Main responsibility |
 |---|---|
 | Sid Luthra | Torvik ratings pulls, the name crosswalk, the API and its PythonAnywhere deployment |
-| Ishan | ESPN scoreboard and summary pulls, box scores, player rows |
-| Nishith | SQLite schema, the load, the six SQL questions, and the charts (including chart 4 from the API) |
+| Ishan Alla | ESPN scoreboard (47 dates) and summary pulls (215 finished games), UTC-to-Eastern date fixes, box scores, and player rows (4,665 rows) |
+| Nishith Yalamanchi | SQLite schema, the load, the six SQL questions, and the charts (including chart 4 from the API) |
 
 ## Links
 
