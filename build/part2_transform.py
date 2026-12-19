@@ -74,6 +74,9 @@ print('ratings rows:', len(ratings), '| snapshots:', ratings['snapshot_date'].nu
 
 # %%
 def parse_games(scoreboards):
+    def parse_games(scoreboards):
+    """Extract one row per ESPN scoreboard event, keeping UTC start times and scores."""
+    
     rows = []
     for ds, sb in scoreboards.items():
         for e in need(sb, 'events'):
@@ -259,6 +262,8 @@ def split_made_att(text, what, gid):
     return int(m.group(1)), int(m.group(2))
 
 def team_box(summary, gid):
+    def team_box(summary, gid):
+    """Parse ESPN game summary team box scores and split 'FGM-FGA' shooting strings into ints."""
     out = {}
     for t in need(summary, 'boxscore', 'teams'):
         stats = {s['name']: s['displayValue'] for s in need(t, 'statistics')}
