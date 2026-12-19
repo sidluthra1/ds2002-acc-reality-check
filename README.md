@@ -89,4 +89,4 @@ The answers to the five reflection questions are in **section 7 of the notebook*
 
 ## Presentation
 
-Video: TODO: paste the video link. Slides: `presentation/ACC_Reality_Check_slides.pdf` (an export of our deck). The outline and script are in [`presentation/script.md`](presentation/script.md).
+Video: https://drive.google.com/file/d/1enLZOirN4jCCZjpmeb3F3jp0lgcLe86X/view?usp=sharing
